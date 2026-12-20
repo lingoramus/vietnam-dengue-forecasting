@@ -45,6 +45,23 @@ Raw Surveillance CSV (rorygibb/dengue_vietnam_ms)
                                              │
                                              ▼
                        [09] Cross-Model Comparison & Synthesis
+```
+
+---
+
+## Notebook Process
+
+The nine notebooks are numbered in exact execution order:
+
+1. **`01_eda_dengue_districts.ipynb` — Exploratory Analysis:** Validates the 62-district panel, separates pre-surveillance missingness (`year_useable_from`) from isolated dropouts, and establishes the statistical justification for `log1p(incidence)` and NB-Farrington (`MIN_CASES = 5`).
+2. **`02_feature_engineering.ipynb` — Feature Matrix:** Builds a contiguous monthly grid, engineers causal lags, rolling volatility, leak-free seasonal baselines, and leave-one-district-out (LODO) province spillover, then exports the shared multi-horizon dataset (`df_stacked.parquet` + `columns.json`).
+3. **`03_validation_outbreak_thresholds.ipynb` — Validation Labels:** Computes causal 7-year NB-Farrington outbreak thresholds for `2016–2018` and verifies threshold behavior across district burden tiers.
+4. **`04_model_baselines.ipynb` — Baseline Suite:** Trains `Persistence`, `Seasonal_Avg`, and `Linear_Quantile`, fits `(province, horizon)` Mondrian CQR offsets on `2016–2018`, and exports validation metrics and frozen artifacts.
+5. **`05_model_lightgbm.ipynb` — Gradient Boosting:** Trains global `LightGBM` quantile models (`q05`, `q50`, `q95`) with `2015` early stopping, applies Mondrian CQR, evaluates validation alerts, and runs SHAP explainability.
+6. **`06_model_neural_nets_tide_nhits.ipynb` — Deep Learning:** Trains global `TiDE` and `NHITS` models via `NeuralForecast` (`val_size=12`), applies Mondrian CQR, evaluates validation alerts, and runs Integrated Gradients explainability.
+7. **`07_test_outbreak_thresholds.ipynb` — Test Labels:** Computes causal 7-year NB-Farrington outbreak thresholds for the `2019–2020` holdout period.
+8. **`08_test_evaluation_2019_2020.ipynb` — Frozen Test Evaluation:** Loads all six pre-2019 models and frozen CQR offsets, runs inference on `2019–2020`, inverts log-incidence predictions back to case counts, pairs them with test thresholds, and exports all final metric tables.
+9. **`09_result_comparison_and_analysis.ipynb` — Final Comparison:** Consolidates validation and test results across all six models—comparing point accuracy, CQR coverage/width, NB-Farrington alert F1, and case-scale trajectory fit.
 
 ---
 
@@ -64,3 +81,23 @@ vietnam-dengue-forecasting/
 │   └── 09_result_comparison_and_analysis.ipynb # Full 6-model comparison across accuracy, alerts & trajectory
 ├── results/                                    # Exported test & validation evaluation tables (CSV)
 └── README.md
+```
+
+---
+
+## How to Reproduce
+
+1. Open the notebooks in **Google Colab** (CPU is sufficient for all notebooks except `06_model_neural_nets_tide_nhits.ipynb`, which uses a T4 GPU).
+2. Mount Google Drive to `/content/drive/MyDrive/dengue_project/`.
+3. Run notebooks **`01` through `09`** sequentially. Notebooks `01` and `02` fetch the raw CSV directly from the original repository, and each stage saves its intermediate artifacts (`data/`, `models/`, `results/`) for downstream notebooks.
+
+---
+
+## Data Source & References
+
+District-level monthly dengue surveillance and demographic data (`dengue_districts_19982020.csv`) are sourced from:
+
+- **Original Repository:** [`rorygibb/dengue_vietnam_ms`](https://github.com/rorygibb/dengue_vietnam_ms)
+- **Associated Publication:** Gibb, R., Colón-González, F. J., Lan, P. T., Huong, P. T., Nam, V. S., Duoc, V. T., ... & Lowe, R. (2023). *Interactions between climate change, urban infrastructure and mobility are driving dengue emergence in Vietnam.* Nature Communications, 14, 8179.
+
+The raw dataset is not redistributed in this repository; notebooks `01` and `02` load it directly from the authors' public GitHub repository.
