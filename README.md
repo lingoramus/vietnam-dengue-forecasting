@@ -1,6 +1,6 @@
 # District-Level Dengue Forecasting & Outbreak Early Warning in Vietnam (1998–2020)
 
-A probabilistic forecasting and outbreak-alert pipeline for monthly dengue incidence across **62 districts in 4 Vietnamese provinces** (Dak Lak, Dong Nai, Ha Noi, and Khanh Hoa). The project benchmarks six global and baseline forecasting models across 1- to 3-month horizons ($h \in \{1, 2, 3\}$), calibrates prediction intervals with **Mondrian Conformalized Quantile Regression (CQR)**, and evaluates operational outbreak alerts against **Negative Binomial Farrington (NB-Farrington)** thresholds.
+A probabilistic forecasting and outbreak-alert modeling pipeline for monthly dengue incidence across **62 districts in 4 Vietnamese provinces** (Dak Lak, Dong Nai, Ha Noi, and Khanh Hoa). The project benchmarks six global and baseline forecasting models across 1- to 3-month horizons ($h \in \{1, 2, 3\}$), calibrates prediction intervals with **Mondrian Conformalized Quantile Regression (CQR)**, and evaluates operational outbreak alerts against **Negative Binomial Farrington (NB-Farrington)** thresholds.
 
 ---
 
@@ -16,6 +16,35 @@ A probabilistic forecasting and outbreak-alert pipeline for monthly dengue incid
   - **Gradient Boosting:** Global `LightGBM` Quantile Regression (`q05`, `q50`, `q95`)
   - **Deep Learning:** Global `TiDE` and `NHITS` (`NeuralForecast`)
 - **Explainability:** Paired **SHAP** (`LightGBM`) and **Integrated Gradients** (`TiDE` / `NHITS`) case studies on the same peak outbreak (`Hoang Mai, Ha Noi — Aug 2017`) to diagnose feature reliance and multi-horizon behavior.
+
+---
+
+## Pipeline Shape
+
+The workflow splits into a shared data-preparation trunk, parallel modeling and threshold branches, and a frozen holdout evaluation funnel:
+
+```text
+Raw Surveillance CSV (rorygibb/dengue_vietnam_ms)
+        │
+        ▼
+[01] EDA & Data Audit ──► [02] Feature Engineering (df_stacked.parquet, 36 features)
+                                      │
+          ┌───────────────────────────┼───────────────────────────┐
+          ▼                           ▼                           ▼
+[03] Val NB-Farrington       [04–06] Model Training      [07] Test NB-Farrington
+    (2016–2018 Labels)       & Mondrian CQR Fitting          (2019–2020 Labels)
+          │                  (Baselines, LGB, TiDE, NHITS)        │
+          └──────────────┬────────────┘                           │
+                         ▼                                        │
+            Validation Evaluation (2016–2018)                     │
+            & Frozen Models + CQR Offsets                         │
+                         │                                        │
+                         └───────────────────┬────────────────────┘
+                                             ▼
+                        [08] Frozen Test Inference (2019–2020)
+                                             │
+                                             ▼
+                       [09] Cross-Model Comparison & Synthesis
 
 ---
 
