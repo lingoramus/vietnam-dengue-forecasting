@@ -1,6 +1,6 @@
 # District-Level Dengue Forecasting & Outbreak Early Warning in Vietnam (1998–2020)
 
-An end-to-end probabilistic forecasting and outbreak-alert pipeline for monthly dengue incidence across **62 districts in 4 Vietnamese provinces** (Dak Lak, Dong Nai, Ha Noi, and Khanh Hoa). The project benchmarks six global and baseline forecasting models across 1- to 3-month horizons ($h \in \{1, 2, 3\}$), calibrates prediction intervals with **Mondrian Conformalized Quantile Regression (CQR)**, and evaluates operational outbreak alerts against **Negative Binomial Farrington (NB-Farrington)** thresholds.
+A probabilistic forecasting and outbreak-alert pipeline for monthly dengue incidence across **62 districts in 4 Vietnamese provinces** (Dak Lak, Dong Nai, Ha Noi, and Khanh Hoa). The project benchmarks six global and baseline forecasting models across 1- to 3-month horizons ($h \in \{1, 2, 3\}$), calibrates prediction intervals with **Mondrian Conformalized Quantile Regression (CQR)**, and evaluates operational outbreak alerts against **Negative Binomial Farrington (NB-Farrington)** thresholds.
 
 ---
 
