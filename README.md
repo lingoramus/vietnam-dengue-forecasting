@@ -19,7 +19,7 @@ A probabilistic forecasting and outbreak-alert modeling pipeline for monthly den
 
 ---
 
-## Pipeline Shape
+## Modeling Workflow
 
 The workflow splits into a shared data-preparation trunk, parallel modeling and threshold branches, and a frozen holdout evaluation funnel:
 
